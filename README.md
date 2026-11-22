@@ -95,3 +95,7 @@ yoraito-core comes from GitHub (`[tool.uv.sources]` in `pyproject.toml`; `uv.loc
 ## License
 
 MIT. See [LICENSE](LICENSE).
+
+## Yoraito Core
+
+Pin `7f1ef75`. Use `yoraito_core.tools` for the registry and `yoraito_core.skills` for the manifest. Keep only pack-specific tool definitions. Remove the duplicate server scaffold. See `yoraito-core/docs/ADOPTION.md` and `docs/GENERICITY.md`.
