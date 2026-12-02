@@ -5,7 +5,7 @@
 **Product:** yoraito-mcp
 **Alternative to:** (no direct competitor — finance MCP servers are emerging)
 **Category:** Finance MCP Server + Skills
-**License:** MIT (open source)
+**License:** AGPL-3.0-only (open source)
 **Status:** Draft
 **Target Release:** v1.0.0
 

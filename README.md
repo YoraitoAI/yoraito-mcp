@@ -94,7 +94,7 @@ yoraito-core comes from GitHub (`[tool.uv.sources]` in `pyproject.toml`; `uv.loc
 
 ## License
 
-MIT. See [LICENSE](LICENSE).
+AGPL-3.0-only. See [LICENSE](LICENSE).
 
 ## Yoraito Core
 
