@@ -812,6 +812,15 @@ wheels = [
 ]
 
 [[package]]
+name = "pytz"
+version = "2026.6"
+source = { registry = "https://pypi.org/simple" }
+sdist = { url = "https://files.pythonhosted.org/packages/f5/b0/168030b0bfcc334cf09fa3313afdb888d892c8a0027324683d1de0ec277e/pytz-2026.6.tar.gz", hash = "sha256:3b0fc2727707663d6e517936f444fd8a8b240f1fc32f4bf7ee03274245945284", size = 318520, upload-time = "2026-10-29T09:05:47.011Z" }
+wheels = [
+    { url = "https://files.pythonhosted.org/packages/b6/25/564f3fc5b70c1398d706c51f2b1470d0ea0b1b2f96fee67877b6f5bdf3b6/pytz-2026.6-py2.py3-none-any.whl", hash = "sha256:7fed3fee8fd6bd4a2b7b75a8d56021d0624127bf69bd5691f115db929ac570b3", size = 506321, upload-time = "2026-10-29T09:05:45.14Z" },
+]
+
+[[package]]
 name = "pywin32"
 version = "312"
 source = { registry = "https://pypi.org/simple" }
@@ -1061,6 +1070,15 @@ wheels = [
 ]
 
 [[package]]
+name = "tzdata"
+version = "2026.6"
+source = { registry = "https://pypi.org/simple" }
+sdist = { url = "https://files.pythonhosted.org/packages/7a/29/6a1391d31cd00ff9e927215a224a880e1e84e826b64ba80a499e51c074d8/tzdata-2026.6.tar.gz", hash = "sha256:85d2cd9c09f81f0bb29db27759fc83af4f1e620efb814f8c5bf8b4cc4feece6d", size = 201017, upload-time = "2026-10-28T09:57:09.137Z" }
+wheels = [
+    { url = "https://files.pythonhosted.org/packages/0a/66/9a06c2227fedfd4919f0eaaa8b94377d9730882a7e4f95823c9a331ab5e1/tzdata-2026.6-py2.py3-none-any.whl", hash = "sha256:0a10eec6e13ef16b627fabed9a5f2ba61a62b1c67f327305f4e7e412a70b4aec", size = 348210, upload-time = "2026-10-28T09:57:07.276Z" },
+]
+
+[[package]]
 name = "uvicorn"
 version = "0.54.0"
 source = { registry = "https://pypi.org/simple" }
@@ -1075,20 +1093,24 @@ wheels = [
 
 [[package]]
 name = "yoraito-core"
-version = "0.1.0.dev0"
-source = { git = "https://github.com/YoraitoAI/yoraito-core?branch=main#51e12c182d862f5a524f5faca20f2468978c84db" }
+version = "0.2.0"
+source = { git = "https://github.com/YoraitoAI/yoraito-core?branch=main#679b4146d44181c6e997ec037dbcddba4f7309e0" }
 dependencies = [
     { name = "cryptography" },
     { name = "duckdb" },
     { name = "httpx" },
     { name = "keyring" },
     { name = "pyarrow" },
+    { name = "pytz" },
     { name = "starlette" },
+    { name = "tzdata", marker = "sys_platform == 'win32'" },
 ]
 
 [package.optional-dependencies]
 mcp = [
     { name = "mcp" },
+    { name = "pyjwt", extra = ["crypto"] },
+    { name = "uvicorn" },
 ]
 
 [[package]]
@@ -1097,8 +1119,6 @@ version = "0.1.0.dev0"
 source = { editable = "." }
 dependencies = [
     { name = "mcp" },
-    { name = "pyjwt", extra = ["crypto"] },
-    { name = "uvicorn" },
     { name = "yoraito-core", extra = ["mcp"] },
 ]
 
@@ -1110,8 +1130,6 @@ dev = [
 [package.metadata]
 requires-dist = [
     { name = "mcp", specifier = ">=2.3,<3" },
-    { name = "pyjwt", extras = ["crypto"], specifier = ">=2.8" },
-    { name = "uvicorn", specifier = ">=0.30" },
     { name = "yoraito-core", extras = ["mcp"], git = "https://github.com/YoraitoAI/yoraito-core?branch=main" },
 ]
 
