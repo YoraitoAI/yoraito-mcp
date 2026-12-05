@@ -7,11 +7,9 @@ import sys
 from pathlib import Path
 
 from mcp.server.mcpserver import MCPServer
-from mcp.server.transport_security import TransportSecuritySettings
-from starlette.applications import Starlette
-from starlette.responses import JSONResponse
-from starlette.routing import Mount, Route
 from yoraito_core.mcp import ToolAudit, create_server, server_instructions
+from yoraito_core.mcp.http import build_http_app as _build_http_app
+from yoraito_core.mcp.http import run_http as _run_http
 from yoraito_core.paths import app_dir
 
 from . import __version__
@@ -84,31 +82,24 @@ def run_stdio(audit: ToolAudit | None = None) -> None:
     build_server(loaded).run("stdio")
 
 
+def _health(loaded: Loaded):
+    return lambda: {"ok": True, "name": SERVER_NAME, "version": __version__,
+                    "packs": [pack.name for pack in loaded.packs], "tools": len(loaded.tools)}
+
+
 def build_http_app(loaded: Loaded, *, host: str = "127.0.0.1", auth=None, token_verifier=None,
-                   allowed_hosts: list[str] | None = None) -> Starlette:
+                   allowed_hosts: list[str] | None = None):
     """The streamable-HTTP app, with a public /health beside the authenticated MCP endpoint."""
     server = build_server(loaded, auth=auth, token_verifier=token_verifier)
-    transport = None
-    if allowed_hosts:
-        transport = TransportSecuritySettings(enable_dns_rebinding_protection=True, allowed_hosts=allowed_hosts)
-    mcp_app = server.streamable_http_app(host=host, transport_security=transport)
-
-    async def health(request):
-        return JSONResponse({"ok": True, "name": SERVER_NAME, "version": __version__,
-                             "packs": [pack.name for pack in loaded.packs], "tools": len(loaded.tools)})
-
-    # Health sits outside the MCP app so a load balancer can reach it without a bearer token.
-    return Starlette(routes=[Route("/health", health, methods=["GET"]), Mount("/", app=mcp_app)])
+    return _build_http_app(server, host=host, allowed_hosts=allowed_hosts, health=_health(loaded))
 
 
 def run_http(loaded: Loaded, host: str, port: int, *, auth=None, token_verifier=None,
              allowed_hosts: list[str] | None = None) -> None:
     """Serve streamable HTTP, for Claude.ai web and other remote MCP clients."""
-    import uvicorn
-
     logging.basicConfig(level=logging.WARNING, stream=sys.stderr, format="%(message)s")
     logging.getLogger("httpx").setLevel(logging.WARNING)
-    app = build_http_app(loaded, host=host, auth=auth, token_verifier=token_verifier, allowed_hosts=allowed_hosts)
+    server = build_server(loaded, auth=auth, token_verifier=token_verifier)
     print(f"yoraito-mcp {__version__} on http://{host}:{port}/mcp: "
           f"{', '.join(p.name for p in loaded.packs) or 'no packs'}, {len(loaded.tools)} tools", file=sys.stderr)
-    uvicorn.run(app, host=host, port=port, log_level="warning")
+    _run_http(server, host, port, allowed_hosts=allowed_hosts, health=_health(loaded))
