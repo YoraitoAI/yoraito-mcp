@@ -1,6 +1,7 @@
 """Command line for yoraito-mcp.
 
     yoraito-mcp                      the MCP server on stdio (the AI client starts it)
+    yoraito-mcp serve                the same server over streamable HTTP, for Claude.ai web
     yoraito-mcp list                 the installed packs: their tools, skills and prompts, and any that failed to load
     yoraito-mcp config [--client C]  the snippet that adds yoraito-mcp to Claude Desktop, Cursor and others
     yoraito-mcp log [-n 20]          the last tool calls, and whether the audit log is intact
@@ -10,6 +11,7 @@ from __future__ import annotations
 
 import argparse
 import json
+import os
 import sys
 from pathlib import Path
 
@@ -96,15 +98,35 @@ def log_text(audit: ToolAudit, limit: int) -> str:
 def main(argv: list[str] | None = None) -> None:
     parser = argparse.ArgumentParser(prog="yoraito-mcp", description="One MCP server for the installed Yoraito tools.")
     parser.add_argument("--version", action="version", version=f"yoraito-mcp {__version__}")
-    parser.add_argument("action", nargs="?", default="run", choices=["run", "list", "config", "log"])
+    parser.add_argument("action", nargs="?", default="run", choices=["run", "serve", "list", "config", "log"])
     parser.add_argument("--client", choices=list(CLIENTS), default="json", help="config: the client's format")
     parser.add_argument("-n", type=int, default=20, help="log: how many calls to show")
+    parser.add_argument("--host", default=os.environ.get("YORAITO_MCP_HOST", "127.0.0.1"),
+                        help="serve: interface to bind (default 127.0.0.1)")
+    parser.add_argument("--port", type=int, default=int(os.environ.get("PORT", "8000")),
+                        help="serve: port (default 8000, or PORT)")
+    parser.add_argument("--allow-unauthenticated", action="store_true",
+                        help="serve: accept requests without a bearer token; local testing only")
+    parser.add_argument("--allowed-host", action="append", default=None,
+                        help="serve: Host header to accept; repeat, or set YORAITO_MCP_ALLOWED_HOSTS")
     args = parser.parse_args(argv)
 
-    from .server import audit_path, load_installed, run_stdio
+    from .server import audit_path, load_installed, run_http, run_stdio
 
     if args.action == "run":
         run_stdio()
+    elif args.action == "serve":
+        from .http import JWKSVerifier, allowed_hosts_from_env, auth_settings, settings_from_env
+
+        config = settings_from_env()
+        if config is None and not args.allow_unauthenticated:
+            parser.error("serve needs YORAITO_MCP_ISSUER, YORAITO_MCP_JWKS_URL and "
+                         "YORAITO_MCP_RESOURCE_URL; use --allow-unauthenticated only for a local test")
+        audit = ToolAudit(audit_path())
+        loaded = load_installed(audit)
+        hosts = args.allowed_host or allowed_hosts_from_env()
+        run_http(loaded, args.host, args.port, auth=auth_settings(config) if config else None,
+                 token_verifier=JWKSVerifier(config) if config else None, allowed_hosts=hosts)
     elif args.action == "config":
         if temporary_python(sys.executable):
             print("Warning: this Python is a temporary uv environment and may be deleted. Install with "

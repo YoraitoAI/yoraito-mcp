@@ -83,11 +83,20 @@ class PackContext:
     ``log``: a logger that writes to stderr. stdout carries the MCP protocol, so a
     pack must never print to it; yoraito-mcp sends stray prints during
     ``register`` to stderr, but not during tool calls.
+    ``access_token``: the caller's ``AccessToken`` on a hosted HTTP server (subject,
+    scopes and the identity provider's claims), or None on local stdio. Read it
+    inside a tool, not in ``register``: it is set per request.
     """
 
     contract: int
     audit: ToolAudit
     log: logging.Logger
+
+    @property
+    def access_token(self):
+        from mcp.server.auth.middleware.auth_context import get_access_token
+
+        return get_access_token()
 
 
 class Register(Protocol):
