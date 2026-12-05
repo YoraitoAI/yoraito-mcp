@@ -52,6 +52,40 @@ A client can also start it through uvx, without an install:
 
 After a PyPI release this shortens to `uvx --with yoraito-sync yoraito-mcp`. For now the installed form is more dependable: uvx needs git access to the private yoraito-core whenever it rebuilds its environment.
 
+## Hosted HTTP for Claude.ai web
+
+Claude Desktop starts yoraito-mcp locally. Claude.ai web cannot: it connects to a remote MCP server over
+streamable HTTP and signs the user in through OAuth. `yoraito-mcp serve` exposes `/mcp`, the
+protected-resource metadata at `/.well-known/oauth-protected-resource/mcp`, and a public `/health`.
+
+Set:
+
+| Variable | |
+|---|---|
+| `YORAITO_MCP_ISSUER` | the OAuth authorization server, e.g. `https://login.microsoftonline.com/<tenant>/v2.0` |
+| `YORAITO_MCP_JWKS_URL` | that server's signing keys |
+| `YORAITO_MCP_RESOURCE_URL` | the public MCP URL, e.g. `https://mcp.yoraito.ai/mcp` |
+| `YORAITO_MCP_AUDIENCE` | the API audience the identity provider issues tokens for (defaults to the resource URL) |
+| `YORAITO_MCP_SCOPES` | comma-separated scopes a caller must have |
+| `YORAITO_MCP_ALLOWED_HOSTS` | Host headers the transport accepts behind a proxy |
+
+```bash
+yoraito-mcp serve --host 0.0.0.0 --port 8000
+```
+
+Without these settings it refuses to start, unless `--allow-unauthenticated` is given for a local test. The
+authorization server is the organization's identity provider (Entra ID, Google, Auth0); yoraito-mcp is the
+resource server and verifies the bearer token. Packs read the caller inside a tool with
+`context.access_token`: subject, scopes and the identity provider's claims (for example a `tenant_id`).
+
+The repository has a `Dockerfile` for a hosted deployment:
+
+```bash
+docker build --build-arg PACKS="yoraito-model-diff yoraito-sync" -t yoraito-mcp .
+```
+
+Then set the variables above, expose port 8000, and add `https://<host>/mcp` as a custom connector in Claude.
+
 ## Commands
 
 | Command | What it does |

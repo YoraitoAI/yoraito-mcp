@@ -42,6 +42,7 @@ yoraito-mcp calls it once when the server starts (and for `yoraito-mcp list`).
 | `context.contract` | The contract version this yoraito-mcp speaks (`1`). |
 | `context.audit` | The shared `yoraito_core.mcp.ToolAudit` (`~/.yoraito/mcp/tool_calls.jsonl`). |
 | `context.log` | A `logging.Logger` that writes to stderr. |
+| `context.access_token` | On a hosted HTTP server, the caller's `mcp.server.auth.provider.AccessToken` (subject, scopes and claims); `None` on local stdio. Read it inside a tool, not in `register`. |
 
 ### Rules
 
@@ -54,6 +55,23 @@ yoraito-mcp calls it once when the server starts (and for `yoraito-mcp list`).
 - **Nothing is applied until `register` returns.** If it raises, or calls `sys.exit`, the pack is skipped with that message (in `yoraito-mcp list`, on stderr and in the server instructions) and the other packs still load.
 
 yoraito-mcp also tries every pack on a scratch server before the real one, so a tool the MCP SDK cannot describe skips its pack instead of stopping the server.
+
+### Hosted HTTP: the caller's identity
+
+On `yoraito-mcp serve`, the bearer token is verified against the identity provider's keys, and
+`context.access_token` is set for the request. Read it inside the tool, not in `register` (which runs once at
+startup):
+
+```python
+def register(server, context):
+    @server.tool(name="sync_status")
+    def sync_status():
+        token = context.access_token
+        tenant = (token.claims or {}).get("tenant_id") if token else None
+        ...
+```
+
+The local stdio server has no token, so a pack that needs a tenant must say what it does when it is absent.
 
 ### Contract versions
 

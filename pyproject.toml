@@ -10,6 +10,9 @@ dependencies = [
     "yoraito-core[mcp]",
     # Imported directly (MCPServer); the same range yoraito-core's mcp extra pins.
     "mcp>=2.3,<3",
+    # Hosted HTTP: bearer-token verification and the streamable-HTTP server.
+    "PyJWT[crypto]>=2.8",
+    "uvicorn>=0.30",
 ]
 
 [project.scripts]
