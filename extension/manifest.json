@@ -1,0 +1,45 @@
+{
+  "$schema": "https://raw.githubusercontent.com/anthropics/mcpb/main/schemas/mcpb-manifest-v0.4.schema.json",
+  "manifest_version": "0.4",
+  "name": "yoraito",
+  "display_name": "Yoraito",
+  "version": "0.1.0",
+  "description": "Compare Excel and CSV financial models locally, then discuss the changes with Claude.",
+  "long_description": "Yoraito compares two versions of an Excel or CSV financial model and shows what changed: cells, formulas, inserted rows and columns, named ranges and downstream impact. The files stay on your computer; Yoraito does not upload them. When you ask Claude about a comparison, the result Claude needs is sent to Anthropic under your Claude account.",
+  "author": {
+    "name": "Yoraito",
+    "url": "https://yoraito.ai"
+  },
+  "homepage": "https://yoraito.ai",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/YoraitoAI/yoraito-model-diff"
+  },
+  "license": "AGPL-3.0-only",
+  "icon": "icon.png",
+  "server": {
+    "type": "binary",
+    "entry_point": "server/yoraito-mcp",
+    "mcp_config": {
+      "command": "${__dirname}/server/yoraito-mcp",
+      "args": [],
+      "platform_overrides": {
+        "win32": {
+          "command": "${__dirname}/server/yoraito-mcp.exe"
+        }
+      }
+    }
+  },
+  "tools_generated": true,
+  "keywords": [
+    "excel",
+    "financial model",
+    "diff",
+    "accounting",
+    "audit"
+  ],
+  "compatibility": {
+    "claude_desktop": ">=1.0.0",
+    "platforms": ["darwin", "win32"]
+  }
+}

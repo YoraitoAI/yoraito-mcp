@@ -1,0 +1,33 @@
+name: Claude Desktop extension
+
+on:
+  workflow_dispatch:
+  push:
+    tags: ["extension-v*"]
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    name: Build (${{ matrix.os }})
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [macos-latest, windows-latest]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: python -m pip install --upgrade pip pyinstaller
+      - run: python -m pip install .
+      - run: python -m pip install "git+https://github.com/YoraitoAI/yoraito-model-diff"
+      - run: npm install -g @anthropic-ai/mcpb
+      - run: python extension/build.py
+      - uses: actions/upload-artifact@v4
+        with:
+          name: yoraito-mcpb-${{ matrix.os }}
+          path: extension/build/*.mcpb
+          if-no-files-found: error

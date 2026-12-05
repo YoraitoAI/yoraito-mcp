@@ -52,6 +52,13 @@ A client can also start it through uvx, without an install:
 
 After a PyPI release this shortens to `uvx --with yoraito-sync yoraito-mcp`. For now the installed form is more dependable: uvx needs git access to the private yoraito-core whenever it rebuilds its environment.
 
+## Claude Desktop extension
+
+`extension/` builds a one-click `.mcpb` bundle for Claude Desktop. The server and the files stay on the
+user's computer; there is no Python install and no JSON to edit. Build it with `python extension/build.py`
+(see [extension/README.md](extension/README.md)), or download the artifact from the extension workflow.
+It currently serves the model-diff pack; add another tool by adding its `PackSpec` in `extension/launcher.py`.
+
 ## Hosted HTTP for Claude.ai web
 
 Claude Desktop starts yoraito-mcp locally. Claude.ai web cannot: it connects to a remote MCP server over
