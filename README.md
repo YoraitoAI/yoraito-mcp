@@ -2,8 +2,6 @@
 
 One MCP server for the Yoraito finance tools installed on a computer. Each Yoraito tool ships a pack: MCP tools named with its prefix (`sync_pull`), a skill (a SKILL.md that teaches the AI the tool's workflow) and sometimes prompts. yoraito-mcp finds the packs installed next to it and serves them to Claude Desktop, Claude Code, Cursor, OpenCode, VS Code or any other MCP client, with one audit log and the same AI-boundary rules for every tool.
 
-The product vision and full requirements are in [docs/PRD.md](docs/PRD.md). This README covers what v1 does.
-
 ## What v1 does
 
 - Finds packs through Python entry points in the `yoraito.mcp_packs` group and serves every tool, skill and prompt they add from one server over stdio.
@@ -12,7 +10,7 @@ The product vision and full requirements are in [docs/PRD.md](docs/PRD.md). This
 - Serves each skill as the resource `yoraito://skills/<name>`.
 - Skips a pack that fails to load or breaks the contract (a tool without the pack's prefix, two packs claiming one prefix, an exception in its `register`). The reason appears in `yoraito-mcp list`, on stderr and in the server's instructions, and the other packs still load.
 
-No pack is released yet. yoraito-sync's ten `sync_*` tools become the first one when yoraito-sync adds the entry point described in [docs/packs.md](docs/packs.md). Until then `yoraito-mcp list` shows no packs, and `yoraito-sync mcp` serves those tools on its own.
+The first packs are model-diff and sync. Install either tool alongside `yoraito-mcp` and its tools, skill and prompts appear; `yoraito-mcp list` shows what loaded.
 
 ## Install
 
@@ -23,7 +21,7 @@ uv tool install git+https://github.com/YoraitoAI/yoraito-mcp --with git+https://
 yoraito-mcp list
 ```
 
-To add another tool later, run the same command with one more `--with`. Nothing is on PyPI yet, and yoraito-core (which every tool depends on) is a private repository, so git needs access to the YoraitoAI organization.
+To add another tool later, run the same command with one more `--with`. Nothing is on PyPI yet, but `yoraito-core` is public, so a clean clone can resolve it.
 
 ## Connect an AI client
 
@@ -50,7 +48,7 @@ A client can also start it through uvx, without an install:
 }
 ```
 
-After a PyPI release this shortens to `uvx --with yoraito-sync yoraito-mcp`. For now the installed form is more dependable: uvx needs git access to the private yoraito-core whenever it rebuilds its environment.
+After a PyPI release this shortens to `uvx --with yoraito-sync yoraito-mcp`. For now the installed form is more dependable: uvx rebuilds its environment whenever the git dependency changes.
 
 ## Claude Desktop extension
 
@@ -104,11 +102,11 @@ Then set the variables above, expose port 8000, and add `https://<host>/mcp` as 
 
 `YORAITO_HOME` moves the `~/.yoraito` folder, audit log included.
 
-## Changes from the PRD
+## Design choices
 
-- **Python and uvx, not npx.** The PRD says `npx yoraito-mcp`. Every Yoraito tool is Python, and so is the MCP scaffold they share in yoraito-core (`create_server`, `audited`, `ToolAudit`, the AI-boundary text). Packs are Python functions that run inside the server's process. A Node server would have to start a Python process per tool and proxy every call, and the audit log and rules would need a second implementation. `uvx yoraito-mcp` does what `npx yoraito-mcp` does in the PRD: one command, nothing installed globally.
+- **Python and uvx, not npx.** Every Yoraito tool is Python, and so is the MCP scaffold they share in yoraito-core (`create_server`, `audited`, `ToolAudit`, the AI-boundary text). Packs are Python functions that run inside the server's process. A Node server would have to start a Python process per tool and proxy every call, and the audit log and rules would need a second implementation. `uvx yoraito-mcp` gives one command and nothing installed globally.
 - **Tool names use underscores** (`sync_pull`, not `sync.pull`). yoraito-core enforces this because some clients' model APIs reject dots.
-- **The audit trail is a hash-chained JSONL file**, the same `ToolAudit` every Yoraito tool uses, instead of the PRD's DuckDB `tool_calls` table. It records start and finish times rather than `duration_ms`.
+- **The audit trail is a hash-chained JSONL file**, the same `ToolAudit` every Yoraito tool uses. It records start and finish times rather than `duration_ms`.
 - **Tools are added by installing a package** with an entry point, not by dropping a file into `tools/`. The pack's code is then versioned, and two packs cannot claim the same prefix unnoticed.
 
 ## Not in v1

@@ -32,7 +32,14 @@ from typing import Any
 from mcp.server.mcpserver import MCPServer
 from yoraito_core.mcp import ToolAudit, audited
 
-from .contract import CONTRACT_ATTRIBUTE, CONTRACT_VERSION, ENTRY_POINT_GROUP, PREFIX, SKILL_URI, PackContext
+from .contract import (
+    CONTRACT_ATTRIBUTE,
+    CONTRACT_VERSION,
+    ENTRY_POINT_GROUP,
+    PREFIX,
+    SKILL_URI,
+    PackContext,
+)
 
 log = logging.getLogger("yoraito_mcp")
 
@@ -319,7 +326,7 @@ def load(specs: Iterable[PackSpec], audit: ToolAudit) -> Loaded:
             # stdout carries the MCP protocol; a pack printing while it loads must not corrupt it.
             with contextlib.redirect_stdout(sys.stderr):
                 packs.append(_register(spec, audit))
-        except (Exception, SystemExit) as exc:
+        except (Exception, SystemExit) as exc:  # noqa: BLE001 - a broken pack must not stop the server
             skip(spec, _describe(exc))
 
     owners: dict[tuple[str, str], list[Pack]] = {}
@@ -342,7 +349,7 @@ def load(specs: Iterable[PackSpec], audit: ToolAudit) -> Loaded:
     for pack in packs:
         try:
             apply(pack, MCPServer(name="dry-run"))
-        except Exception as exc:
+        except Exception as exc:  # noqa: BLE001 - report a rejected pack, keep the others
             skip(pack.spec, f"the MCP SDK rejected it: {type(exc).__name__}: {exc}")
         else:
             loaded.append(pack)

@@ -4,11 +4,11 @@ import json
 import sys
 from pathlib import Path
 
-import pytest
-
 import fake_packs as fp
+import pytest
 from conftest import call
 from yoraito_core.mcp import ToolAudit
+
 from yoraito_mcp import cli, server
 from yoraito_mcp.registry import PackSpec
 
@@ -39,7 +39,7 @@ def test_list_shows_packs_tools_skills_prompts_and_failures(installed, isolated_
 
 
 def test_list_with_nothing_installed(monkeypatch, capsys):
-    monkeypatch.setattr(server, "discover", lambda: [])
+    monkeypatch.setattr(server, "discover", list)
     cli.main(["list"])
     assert "No packs installed" in capsys.readouterr().out
 

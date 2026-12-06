@@ -3,7 +3,6 @@ from pathlib import Path
 
 import pytest
 from mcp import Client
-
 from yoraito_core.mcp import ToolAudit
 
 HERE = Path(__file__).parent
