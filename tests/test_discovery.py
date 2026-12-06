@@ -7,10 +7,10 @@ importlib.metadata finds it exactly as it finds a pip- or uv-installed package.
 import os
 import sys
 
-from mcp import StdioServerParameters
-
 from conftest import session, write_distribution
+from mcp import StdioServerParameters
 from yoraito_core.mcp import ToolAudit
+
 from yoraito_mcp.registry import discover, load
 
 PACK_MODULE = '''

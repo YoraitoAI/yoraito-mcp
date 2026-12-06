@@ -65,9 +65,11 @@ def _quote(part: str) -> str:
 def list_text(loaded: Loaded, audit_file: str) -> str:
     lines = [f"yoraito-mcp {__version__} (pack contract {CONTRACT_VERSION})", f"audit log: {audit_file}", ""]
     if not loaded.packs and not loaded.skipped:
-        lines += ["No packs installed. A Yoraito tool adds one with an entry point in the "
-                  f"{ENTRY_POINT_GROUP!r} group,", "and must be installed in the same Python environment as "
-                  "yoraito-mcp (see docs/packs.md)."]
+        lines += [
+            ("No packs installed. A Yoraito tool adds one with an entry point in the "
+             f"{ENTRY_POINT_GROUP!r} group, and must be installed in the same Python environment as "
+             "yoraito-mcp (see docs/packs.md).")
+        ]
     for pack in loaded.packs:
         version = f" {pack.spec.version}" if pack.spec.version else ""
         lines.append(f"{pack.name}{version}  prefix {pack.prefix}_  ({pack.spec.source})")
@@ -116,7 +118,12 @@ def main(argv: list[str] | None = None) -> None:
     if args.action == "run":
         run_stdio()
     elif args.action == "serve":
-        from .http import JWKSVerifier, allowed_hosts_from_env, auth_settings, settings_from_env
+        from .http import (
+            JWKSVerifier,
+            allowed_hosts_from_env,
+            auth_settings,
+            settings_from_env,
+        )
 
         config = settings_from_env()
         if config is None and not args.allow_unauthenticated:

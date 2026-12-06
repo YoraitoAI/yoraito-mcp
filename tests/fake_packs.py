@@ -6,7 +6,6 @@ from pathlib import Path
 from typing import Any
 
 from mcp.types import ToolAnnotations
-
 from yoraito_core.mcp import DaemonError, ToolAudit, audited
 
 SKILL = Path(__file__).parent / "skills" / "yoraito-ledger.md"

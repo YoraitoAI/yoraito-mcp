@@ -2,10 +2,10 @@
 
 import json
 
-from conftest import call, session
-
 import fake_packs as fp
+from conftest import call, session
 from yoraito_core.mcp import AI_BOUNDARY, ToolAudit
+
 from yoraito_mcp.registry import PackSpec, load
 from yoraito_mcp.server import build_server
 

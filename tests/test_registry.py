@@ -2,9 +2,9 @@
 
 import logging
 
+import fake_packs as fp
 import pytest
 
-import fake_packs as fp
 from yoraito_mcp.registry import PackSpec, load
 
 

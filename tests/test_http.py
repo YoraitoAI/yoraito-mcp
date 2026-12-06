@@ -3,7 +3,7 @@
 from __future__ import annotations
 
 import asyncio
-from datetime import datetime, timedelta, timezone
+from datetime import UTC, datetime, timedelta
 
 import jwt
 import pytest
@@ -13,7 +13,13 @@ from starlette.testclient import TestClient
 from yoraito_core.mcp import ToolAudit
 
 from yoraito_mcp.contract import PackContext
-from yoraito_mcp.http import HttpAuth, JWKSVerifier, allowed_hosts_from_env, auth_settings, settings_from_env
+from yoraito_mcp.http import (
+    HttpAuth,
+    JWKSVerifier,
+    allowed_hosts_from_env,
+    auth_settings,
+    settings_from_env,
+)
 from yoraito_mcp.registry import Loaded
 from yoraito_mcp.server import build_http_app
 
@@ -48,7 +54,7 @@ def test_auth_settings_read_the_environment():
 
 
 def _signed(key, **changes):
-    now = datetime.now(timezone.utc)
+    now = datetime.now(UTC)
     claims = {
         "iss": "https://issuer.example",
         "aud": "api://yoraito",
@@ -84,7 +90,7 @@ def test_a_valid_token_becomes_an_access_token():
 @pytest.mark.parametrize("changes", [
     {"aud": "api://someone-else"},
     {"iss": "https://issuer.example/other"},
-    {"exp": datetime.now(timezone.utc) - timedelta(minutes=1)},
+    {"exp": datetime.now(UTC) - timedelta(minutes=1)},
     {"scope": "sync:read"},
 ])
 def test_a_bad_token_is_refused(changes):
