@@ -22,6 +22,8 @@ jobs:
         with:
           python-version: "3.12"
       - run: python -m pip install --upgrade pip pyinstaller
+      # yoraito-core is not on PyPI; install the commit pinned in uv.lock first.
+      - run: python -m pip install "yoraito-core[mcp] @ git+https://github.com/YoraitoAI/yoraito-core@679b4146d44181c6e997ec037dbcddba4f7309e0"
       - run: python -m pip install .
       - run: python -m pip install "git+https://github.com/YoraitoAI/yoraito-model-diff"
       - run: npm install -g @anthropic-ai/mcpb
