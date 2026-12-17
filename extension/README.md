@@ -48,4 +48,4 @@ then serves both packs from one process and one audit log.
 - `launcher.py` — starts `yoraito-mcp` with the model-diff pack.
 - `yoraito-mcp.spec` — PyInstaller configuration.
 - `build.py` — builds the binary and packs the `.mcpb`.
-- `icon.png` — 512×512 extension icon.
+- `icon.png` — 512×512 extension icon: the Yoraito Labs mark (lockups v2), a gold ring and paper check on ink.
