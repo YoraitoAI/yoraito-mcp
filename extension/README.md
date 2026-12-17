@@ -7,7 +7,7 @@ tool result under the user's Claude account.
 ## What the user does
 
 1. Install Claude Desktop.
-2. Double-click `yoraito-0.1.1.mcpb`.
+2. Double-click `yoraito-0.1.2.mcpb`.
 3. Click **Install**.
 4. In a chat: “Compare the two files in `~/Documents/Yoraito`.”
 

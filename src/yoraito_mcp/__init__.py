@@ -7,6 +7,6 @@ package finds the installed packs, checks them against the pack contract
 hash-chained audit log and one set of AI-boundary rules.
 """
 
-__version__ = "0.1.1"
+__version__ = "0.1.2"
 
 __all__ = ["__version__"]

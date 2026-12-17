@@ -3,7 +3,7 @@
   "manifest_version": "0.4",
   "name": "yoraito",
   "display_name": "Yoraito",
-  "version": "0.1.1",
+  "version": "0.1.2",
   "description": "Compare Excel and CSV financial models locally, then discuss the changes with Claude.",
   "long_description": "Yoraito compares two versions of an Excel or CSV financial model and shows what changed: cells, formulas, inserted rows and columns, named ranges and downstream impact. The files stay on your computer; Yoraito does not upload them. When you ask Claude about a comparison, the result Claude needs is sent to Anthropic under your Claude account.",
   "author": {
